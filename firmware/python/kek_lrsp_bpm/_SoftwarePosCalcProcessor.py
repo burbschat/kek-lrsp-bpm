@@ -964,10 +964,10 @@ class SoftwarePosCalcProcessor(pr.DataReceiver):
             meta = meta.view(">u2")
             # Pad with zeroes just in case there is less than expected data
             # (seems to happen if GTY never initialized)
-            meta = np.pad(meta, self._metadataArrLen, mode="constant", constant_values=0)
+            meta = np.pad(meta, (0, self._metadataArrLen), mode="constant", constant_values=0)
             # np.set_printoptions(threshold=sys.maxsize)
             # print("Batcher header:", batcher_header)
-            # print("Metadata:", meta)
+            # print("Metadata:", np.array2string(meta, threshold=np.inf))
 
             # Reshape the array into (4, N) format
             waveformData = dat.reshape(-1, 4).T  # Transpose to get (4, N) shape
