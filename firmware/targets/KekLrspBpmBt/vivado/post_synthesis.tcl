@@ -75,6 +75,8 @@ ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/readoutTrigSync*}
 
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/axis*}
 
+ConfigProbe ${ilaName} {U_EvrGty/U_EvrGtyCoreWrapper/dbg_*}
+
 # ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/U_AxiStreamFrameBuffer/dataR*}
 # ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/U_AxiStreamFrameBuffer/axilR*}
 # ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/U_AxiStreamFrameBuffer/txSlave*}

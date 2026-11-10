@@ -198,15 +198,191 @@ architecture mapping of EvrGtyCoreWrapper is
     signal gtPowerGoodRxInt : sl;
     signal gtPowerGoodTxInt : sl;
 
+
+    --------------------
+    -- ILA Debug Signals
+    --------------------
+
+    attribute mark_debug : string;
+
+    -- RX: Transceiver and reset status
+    signal dbg_qpll1_lock         : sl;
+    signal dbg_gt_power_good      : sl;
+    signal dbg_gt_power_good_rx   : sl;
+    signal dbg_gt_power_good_tx   : sl;
+    signal dbg_rx_cdr_stable      : sl;
+    signal dbg_rx_reset_done      : sl;
+    signal dbg_rx_pma_reset_done  : sl;
+    signal dbg_rx_usr_clk_active  : sl;
+    -- RX: Alignment and comma detection
+    signal dbg_rx_byte_is_aligned : sl;
+    signal dbg_rx_byte_realign    : sl;
+    signal dbg_rx_comma_det       : sl;
+    -- RX: Decoder status
+    signal dbg_rx_disp_err        : slv(1 downto 0);
+    signal dbg_rx_dec_err         : slv(1 downto 0);
+    signal dbg_rx_data_k          : slv(1 downto 0);
+    -- RX: Actual received data
+    signal dbg_rx_data            : slv(15 downto 0);
+    -- RX: Raw decoder/control information for selected lane
+    signal dbg_rx_ctrl0           : slv(15 downto 0);
+    signal dbg_rx_ctrl1           : slv(15 downto 0);
+    signal dbg_rx_ctrl3           : slv(7 downto 0);
+    -- RX: Configuration inputs
+    signal dbg_rx_reset_datapath  : sl;
+    signal dbg_rx_reset_usr_clk   : sl;
+    signal dbg_rx_8b10b_en        : sl;
+    signal dbg_rx_comma_det_en    : sl;
+    signal dbg_rx_mcomma_align_en : sl;
+    signal dbg_rx_pcomma_align_en : sl;
+    signal dbg_rx_polarity        : sl;
+    -- TX: Transceiver and reset status
+    signal dbg_tx_reset_done      : sl;
+    signal dbg_tx_pma_reset_done  : sl;
+    signal dbg_tx_usr_clk_active  : sl;
+    signal dbg_tx_power_good      : sl;
+    -- TX: Configuration inputs
+    signal dbg_tx_reset_datapath  : sl;
+    signal dbg_tx_reset_usr_clk   : sl;
+    signal dbg_tx_8b10b_en        : sl;
+    signal dbg_tx_polarity        : sl;
+
+    attribute mark_debug of dbg_qpll1_lock         : signal is "true";
+    attribute mark_debug of dbg_gt_power_good      : signal is "true";
+    attribute mark_debug of dbg_gt_power_good_rx   : signal is "true";
+    attribute mark_debug of dbg_gt_power_good_tx   : signal is "true";
+    attribute mark_debug of dbg_rx_cdr_stable      : signal is "true";
+    attribute mark_debug of dbg_rx_reset_done      : signal is "true";
+    attribute mark_debug of dbg_rx_pma_reset_done  : signal is "true";
+    attribute mark_debug of dbg_rx_usr_clk_active  : signal is "true";
+    attribute mark_debug of dbg_rx_byte_is_aligned : signal is "true";
+    attribute mark_debug of dbg_rx_byte_realign    : signal is "true";
+    attribute mark_debug of dbg_rx_comma_det       : signal is "true";
+    attribute mark_debug of dbg_rx_disp_err        : signal is "true";
+    attribute mark_debug of dbg_rx_dec_err         : signal is "true";
+    attribute mark_debug of dbg_rx_data_k          : signal is "true";
+    attribute mark_debug of dbg_rx_data            : signal is "true";
+    attribute mark_debug of dbg_rx_ctrl0           : signal is "true";
+    attribute mark_debug of dbg_rx_ctrl1           : signal is "true";
+    attribute mark_debug of dbg_rx_ctrl3           : signal is "true";
+    attribute mark_debug of dbg_rx_reset_datapath  : signal is "true";
+    attribute mark_debug of dbg_rx_reset_usr_clk   : signal is "true";
+    attribute mark_debug of dbg_rx_8b10b_en        : signal is "true";
+    attribute mark_debug of dbg_rx_comma_det_en    : signal is "true";
+    attribute mark_debug of dbg_rx_mcomma_align_en : signal is "true";
+    attribute mark_debug of dbg_rx_pcomma_align_en : signal is "true";
+    attribute mark_debug of dbg_rx_polarity        : signal is "true";
+    attribute mark_debug of dbg_tx_reset_done      : signal is "true";
+    attribute mark_debug of dbg_tx_pma_reset_done  : signal is "true";
+    attribute mark_debug of dbg_tx_usr_clk_active  : signal is "true";
+    attribute mark_debug of dbg_tx_power_good      : signal is "true";
+    attribute mark_debug of dbg_tx_reset_datapath  : signal is "true";
+    attribute mark_debug of dbg_tx_reset_usr_clk   : signal is "true";
+    attribute mark_debug of dbg_tx_8b10b_en        : signal is "true";
+    attribute mark_debug of dbg_tx_polarity        : signal is "true";
+
+    signal qpll1LockInt       : sl;
+    signal gtPowerGoodInt     : sl;
+    signal rxCdrStableInt     : sl;
+    signal rxResetDoneInt     : sl;
+    signal rxPmaResetDoneInt  : sl;
+    signal rxUsrClkActiveInt  : sl;
+    signal rxByteIsAlignedInt : sl;
+    signal rxByteRealignInt   : sl;
+    signal rxCommaDetInt      : sl;
+    signal rxDispErrInt       : slv(1 downto 0);
+    signal rxDecErrInt        : slv(1 downto 0);
+    signal rxDataKInt         : slv(1 downto 0);
+    signal rxDataInt          : slv(15 downto 0);
+    signal txResetDoneInt     : sl;
+    signal txPmaResetDoneInt  : sl;
+    signal txUsrClkActiveInt  : sl;
+
 begin
+    qpll1Lock       <= qpll1LockInt;
+    gtPowerGood     <= gtPowerGoodInt;
+    rxCdrStable     <= rxCdrStableInt;
+    rxResetDone     <= rxResetDoneInt;
+    rxPmaResetDone  <= rxPmaResetDoneInt;
+    rxUsrClkActive  <= rxUsrClkActiveInt;
+    rxByteIsAligned <= rxByteIsAlignedInt;
+    rxByteRealign   <= rxByteRealignInt;
+    rxCommaDet      <= rxCommaDetInt;
+    rxDispErr       <= rxDispErrInt;
+    rxDecErr        <= rxDecErrInt;
+    rxDataK         <= rxDataKInt;
+    rxData          <= rxDataInt;
+    txResetDone     <= txResetDoneInt;
+    txPmaResetDone  <= txPmaResetDoneInt;
+    txUsrClkActive  <= txUsrClkActiveInt;
+
+    ------------------------
+    -- ILA Debug Assignments
+    ------------------------
+
+    -- General transceiver status
+    dbg_qpll1_lock       <= qpll1LockInt;
+    dbg_gt_power_good    <= gtPowerGoodInt;
+    dbg_gt_power_good_rx <= gtPowerGoodRxInt;
+    dbg_gt_power_good_tx <= gtPowerGoodTxInt;
+
+    -- RX reset and clock status
+    dbg_rx_cdr_stable     <= rxCdrStableInt;
+    dbg_rx_reset_done     <= rxResetDoneInt;
+    dbg_rx_pma_reset_done <= rxPmaResetDoneInt;
+    dbg_rx_usr_clk_active <= rxUsrClkActiveInt;
+
+    -- RX alignment status
+    dbg_rx_byte_is_aligned <= rxByteIsAlignedInt;
+    dbg_rx_byte_realign    <= rxByteRealignInt;
+    dbg_rx_comma_det       <= rxCommaDetInt;
+
+    -- RX decoder status
+    dbg_rx_disp_err <= rxDispErrInt;
+    dbg_rx_dec_err  <= rxDecErrInt;
+    dbg_rx_data_k   <= rxDataKInt;
+
+    -- RX data stream
+    dbg_rx_data <= rxDataInt;
+
+    -- Raw RX decoder/control fields for selected lane
+    dbg_rx_ctrl0 <= rxctrl0_out_all(
+        15 + 16 * RX_LANE_IDX_G downto 16 * RX_LANE_IDX_G);
+
+    dbg_rx_ctrl1 <= rxctrl1_out_all(
+        15 + 16 * RX_LANE_IDX_G downto 16 * RX_LANE_IDX_G);
+
+    dbg_rx_ctrl3 <= rxctrl3_out_all(
+        7 + 8 * RX_LANE_IDX_G downto 8 * RX_LANE_IDX_G);
+
+    -- RX configuration
+    dbg_rx_reset_datapath  <= rxResetDatapath;
+    dbg_rx_reset_usr_clk   <= rxResetUsrClk;
+    dbg_rx_8b10b_en        <= rx8b10bEn;
+    dbg_rx_comma_det_en    <= rxCommaDetEn;
+    dbg_rx_mcomma_align_en <= rxMCommaAlignEn;
+    dbg_rx_pcomma_align_en <= rxPCommaAlignEn;
+    dbg_rx_polarity        <= rxPolarity;
+
+    -- TX reset and clock status
+    dbg_tx_reset_done     <= txResetDoneInt;
+    dbg_tx_pma_reset_done <= txPmaResetDoneInt;
+    dbg_tx_usr_clk_active <= txUsrClkActiveInt;
+    dbg_tx_power_good     <= gtPowerGoodTxInt;
+
+    -- TX configuration
+    dbg_tx_reset_datapath <= txResetDatapath;
+    dbg_tx_reset_usr_clk  <= txResetUsrClk;
+    dbg_tx_8b10b_en       <= tx8b10bEn;
+    dbg_tx_polarity       <= txPolarity;
 
     U_EvrGtyCore : EvrGtyCore
         port map (
             gtwiz_userclk_tx_reset_in(0)   => txResetUsrClk,
-            gtwiz_userclk_tx_active_out(0) => txUsrClkActive,
+            gtwiz_userclk_tx_active_out(0) => txUsrClkActiveInt,
             gtwiz_userclk_tx_srcclk_out(0) => txUsrClkSrcClk,
             gtwiz_userclk_rx_reset_in(0)   => rxResetUsrClk,
-            gtwiz_userclk_rx_active_out(0) => rxUsrClkActive,
+            gtwiz_userclk_rx_active_out(0) => rxUsrClkActiveInt,
             gtwiz_userclk_rx_srcclk_out(0) => rxUsrClkSrcClk,
 
             gtwiz_reset_clk_freerun_in(0) => stableClk,
@@ -216,9 +392,9 @@ begin
             gtwiz_reset_tx_datapath_in(0)         => txResetDatapath,
             gtwiz_reset_rx_pll_and_datapath_in(0) => '0',
             gtwiz_reset_rx_datapath_in(0)         => rxResetDatapath,
-            gtwiz_reset_rx_cdr_stable_out(0)      => rxCdrStable,
-            gtwiz_reset_tx_done_out(0)            => txResetDone,
-            gtwiz_reset_rx_done_out(0)            => rxResetDone,
+            gtwiz_reset_rx_cdr_stable_out(0)      => rxCdrStableInt,
+            gtwiz_reset_tx_done_out(0)            => txResetDoneInt,
+            gtwiz_reset_rx_done_out(0)            => rxResetDoneInt,
 
             gtwiz_userdata_tx_in  => gtwiz_userdata_tx_in_all,
             gtwiz_userdata_rx_out => gtwiz_userdata_rx_out_all,
@@ -235,7 +411,7 @@ begin
             drprdy_out   => drpRdy,
 
             gtrefclk01_in(0)   => gtRefClk,
-            qpll1lock_out(0)   => qpll1Lock,
+            qpll1lock_out(0)   => qpll1LockInt,
             qpll1outclk_out    => open,
             qpll1outrefclk_out => open,
 
@@ -281,7 +457,7 @@ begin
     -- Assign signals but only for the actually used lanes
     gtwiz_userdata_tx_in_all(15 + TX_LANE_IDX_G * 16 downto 0 + TX_LANE_IDX_G * 16) <= txData;
 
-    rxData <= gtwiz_userdata_rx_out_all(15 + RX_LANE_IDX_G * 16 downto 0 + RX_LANE_IDX_G * 16);
+    rxDataInt <= gtwiz_userdata_rx_out_all(15 + RX_LANE_IDX_G * 16 downto 0 + RX_LANE_IDX_G * 16);
 
     -- Connect only the acutally used lane
     gtyrxn_in_all(RX_LANE_IDX_G) <= gtRxN(RX_LANE_IDX_G);
@@ -312,30 +488,30 @@ begin
 
     gtPowerGoodRxInt <= gtpowergood_out_all(RX_LANE_IDX_G);
     gtPowerGoodTxInt <= gtpowergood_out_all(TX_LANE_IDX_G);
-    gtPowerGood      <= gtPowerGoodRxInt and gtPowerGoodTxInt;
+    gtPowerGoodInt   <= gtPowerGoodRxInt and gtPowerGoodTxInt;
 
     -- Connect only the acutally used lane
     gtTxN(TX_LANE_IDX_G) <= gtytxn_out_all(TX_LANE_IDX_G);
     gtTxP(TX_LANE_IDX_G) <= gtytxp_out_all(TX_LANE_IDX_G);
 
-    rxByteIsAligned <= rxbyteisaligned_out_all(RX_LANE_IDX_G);
+    rxByteIsAlignedInt <= rxbyteisaligned_out_all(RX_LANE_IDX_G);
 
-    rxByteRealign <= rxbyterealign_out_all(RX_LANE_IDX_G);
+    rxByteRealignInt <= rxbyterealign_out_all(RX_LANE_IDX_G);
 
-    rxCommaDet <= rxcommadet_out_all(RX_LANE_IDX_G);
+    rxCommaDetInt <= rxcommadet_out_all(RX_LANE_IDX_G);
 
-    rxDataK   <= rxctrl0_out_all(1 + 16 * RX_LANE_IDX_G downto 0 + 16 * RX_LANE_IDX_G);  -- RX K character flag (16 bit width -> 16/8 = 2 flags)
-    dummy1_14 <= rxctrl0_out_all(15 + 16 * RX_LANE_IDX_G downto 2 + 16 * RX_LANE_IDX_G);
+    rxDataKInt <= rxctrl0_out_all(1 + 16 * RX_LANE_IDX_G downto 0 + 16 * RX_LANE_IDX_G);  -- RX K character flag (16 bit width -> 16/8 = 2 flags)
+    dummy1_14  <= rxctrl0_out_all(15 + 16 * RX_LANE_IDX_G downto 2 + 16 * RX_LANE_IDX_G);
 
-    rxDispErr <= rxctrl1_out_all(1 + 16 * RX_LANE_IDX_G downto 0 + 16 * RX_LANE_IDX_G);
-    dummy2_14 <= rxctrl1_out_all(15 + 16 * RX_LANE_IDX_G downto 2 + 16 * RX_LANE_IDX_G);
+    rxDispErrInt <= rxctrl1_out_all(1 + 16 * RX_LANE_IDX_G downto 0 + 16 * RX_LANE_IDX_G);
+    dummy2_14    <= rxctrl1_out_all(15 + 16 * RX_LANE_IDX_G downto 2 + 16 * RX_LANE_IDX_G);
 
-    rxDecErr <= rxctrl3_out_all(1 + 8 * RX_LANE_IDX_G downto 0 + 8 * RX_LANE_IDX_G);
-    dummy0_6 <= rxctrl3_out_all(7 + 8 * RX_LANE_IDX_G downto 2 + 8 * RX_LANE_IDX_G);
+    rxDecErrInt <= rxctrl3_out_all(1 + 8 * RX_LANE_IDX_G downto 0 + 8 * RX_LANE_IDX_G);
+    dummy0_6    <= rxctrl3_out_all(7 + 8 * RX_LANE_IDX_G downto 2 + 8 * RX_LANE_IDX_G);
 
-    rxPmaResetDone <= rxpmaresetdone_out_all(RX_LANE_IDX_G);
+    rxPmaResetDoneInt <= rxpmaresetdone_out_all(RX_LANE_IDX_G);
 
-    txPmaResetDone <= txpmaresetdone_out_all(TX_LANE_IDX_G);
+    txPmaResetDoneInt <= txpmaresetdone_out_all(TX_LANE_IDX_G);
 
 
     -- Bridge DRP interfaces of selected lanes to AXI-Lite interface
