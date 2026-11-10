@@ -129,6 +129,45 @@ architecture rtl of EvrDbSd is
     signal axilR   : AxilRegType := AXIL_REG_INIT_C;
     signal axilRin : AxilRegType;
 
+    attribute dont_touch          : string;
+    attribute keep                : string;
+    attribute mark_debug          : string;
+    attribute dont_touch of dataR : signal is "true";
+    attribute dont_touch of axilR : signal is "true";
+    attribute mark_debug of dataR : signal is "true";
+    attribute mark_debug of axilR : signal is "true";
+    attribute keep of dataR       : signal is "true";
+    attribute keep of axilR       : signal is "true";
+
+    -- Debug signals for dataR
+    signal dbg_state             : stateType;
+    signal dbg_alignDone         : sl;
+    signal dbg_isSd              : sl;
+    signal dbg_writeEn           : sl;
+    signal dbg_sdData            : slv(7 downto 0);
+    signal dbg_distrBus          : slv(7 downto 0);
+    signal dbg_seg               : slv(6 downto 0);
+    signal dbg_segLatched        : sl;
+    signal dbg_recDone           : sl;
+    signal dbg_checksLoc         : slv(15 downto 0);
+    signal dbg_checksRec         : slv(15 downto 0);
+    signal dbg_checksRecByteStat : slv(1 downto 0);
+    signal dbg_checksMismatch    : sl;
+
+    attribute mark_debug of dbg_state             : signal is "true";
+    attribute mark_debug of dbg_alignDone         : signal is "true";
+    attribute mark_debug of dbg_isSd              : signal is "true";
+    attribute mark_debug of dbg_writeEn           : signal is "true";
+    attribute mark_debug of dbg_sdData            : signal is "true";
+    attribute mark_debug of dbg_distrBus          : signal is "true";
+    attribute mark_debug of dbg_seg               : signal is "true";
+    attribute mark_debug of dbg_segLatched        : signal is "true";
+    attribute mark_debug of dbg_recDone           : signal is "true";
+    attribute mark_debug of dbg_checksLoc         : signal is "true";
+    attribute mark_debug of dbg_checksRec         : signal is "true";
+    attribute mark_debug of dbg_checksRecByteStat : signal is "true";
+    attribute mark_debug of dbg_checksMismatch    : signal is "true";
+
     signal dataFrameRxLast : sl;
 
     signal readoutTrigAsync : sl;
@@ -160,6 +199,21 @@ architecture rtl of EvrDbSd is
     signal axilWriteSlaves  : AxiLiteWriteSlaveArray(NUM_AXIL_MASTERS_C-1 downto 0) := (others => AXI_LITE_WRITE_SLAVE_EMPTY_DECERR_C);
 
 begin
+
+
+    dbg_state             <= dataR.state;
+    dbg_alignDone         <= dataR.alignDone;
+    dbg_isSd              <= dataR.isSd;
+    dbg_writeEn           <= dataR.writeEn;
+    dbg_sdData            <= dataR.sdData;
+    dbg_distrBus          <= dataR.distrBus;
+    dbg_seg               <= dataR.seg;
+    dbg_segLatched        <= dataR.segLatched;
+    dbg_recDone           <= dataR.recDone;
+    dbg_checksLoc         <= dataR.checksLoc;
+    dbg_checksRec         <= dataR.checksRec;
+    dbg_checksRecByteStat <= dataR.checksRecByteStat;
+    dbg_checksMismatch    <= dataR.checksMismatch;
 
 
     U_XBAR : entity surf.AxiLiteCrossbar

@@ -18,7 +18,7 @@ source $::env(RUCKUS_PROC_TCL)
 # Bypass the debug chipscope generation via return cmd
 # ELSE ... comment out the return to include chipscope
 ######################################################
-return
+# return
 
 ############################
 ## Open the synthesis design
@@ -46,10 +46,10 @@ set_property C_DATA_DEPTH 8192 [get_debug_cores ${ilaName}]
 # TODO: I guess this really should be the axi clock but this gives timing
 # errors... Try to somehow use that clock I guess? Maybe it must be the axi
 # clock...
-SetDebugCoreClk ${ilaName} {U_XVC/xvcClk156}
+# SetDebugCoreClk ${ilaName} {U_XVC/xvcClk156}
 # SetDebugCoreClk ${ilaName} {U_App/axilClk}
 # SetDebugCoreClk ${ilaName} {U_RFDC/refClk}
-# SetDebugCoreClk ${ilaName} {U_EvrGty/U_EvrGtyCoreWrapper/rxUsrClk}
+SetDebugCoreClk ${ilaName} {U_EvrGty/U_EvrGtyCoreWrapper/rxUsrClk}
 
 #######################
 ## Set the debug Probes
@@ -63,11 +63,13 @@ ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_TRGS/trgs*}
 ConfigProbe ${ilaName} {U_App/U_ReadoutCtrl/trigsIn*}
 ConfigProbe ${ilaName} {U_App/U_ReadoutCtrl/trigOut*}
 
-ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/data*}
+ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/data[*]}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/dataK*}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/clk*}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/rst*}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/dataValid*}
+
+ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/dbg_*}
 
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/readoutTrigSync*}
 
