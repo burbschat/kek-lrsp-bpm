@@ -104,6 +104,8 @@ architecture mapping of EvrGtyCoreWrapper is
             gtwiz_userdata_tx_in               : in  std_logic_vector(63 downto 0);
             gtwiz_userdata_rx_out              : out std_logic_vector(63 downto 0);
             gtrefclk01_in                      : in  std_logic_vector(0 downto 0);
+            drprdy_common_out                  : out std_logic_vector(0 downto 0);
+            qpll0lock_out                      : out std_logic_vector(0 downto 0);
             qpll1lock_out                      : out std_logic_vector(0 downto 0);
             qpll1outclk_out                    : out std_logic_vector(0 downto 0);
             qpll1outrefclk_out                 : out std_logic_vector(0 downto 0);
@@ -125,11 +127,14 @@ architecture mapping of EvrGtyCoreWrapper is
             txctrl1_in                         : in  std_logic_vector(63 downto 0);
             txctrl2_in                         : in  std_logic_vector(31 downto 0);
             txpolarity_in                      : in  std_logic_vector(3 downto 0);
+            cplllock_out                       : out std_logic_vector(3 downto 0);
+            dmonitorout_out                    : out std_logic_vector(63 downto 0);
             drpdo_out                          : out std_logic_vector(63 downto 0);
             drprdy_out                         : out std_logic_vector(3 downto 0);
             gtpowergood_out                    : out std_logic_vector(3 downto 0);
             gtytxn_out                         : out std_logic_vector(3 downto 0);
             gtytxp_out                         : out std_logic_vector(3 downto 0);
+            rxbufstatus_out                    : out std_logic_vector(11 downto 0);
             rxbyteisaligned_out                : out std_logic_vector(3 downto 0);
             rxbyterealign_out                  : out std_logic_vector(3 downto 0);
             rxcommadet_out                     : out std_logic_vector(3 downto 0);
@@ -137,9 +142,18 @@ architecture mapping of EvrGtyCoreWrapper is
             rxctrl1_out                        : out std_logic_vector(63 downto 0);
             rxctrl2_out                        : out std_logic_vector(31 downto 0);
             rxctrl3_out                        : out std_logic_vector(31 downto 0);
+            rxdlysresetdone_out                : out std_logic_vector(3 downto 0);
+            rxphaligndone_out                  : out std_logic_vector(3 downto 0);
             rxpmaresetdone_out                 : out std_logic_vector(3 downto 0);
-            txpmaresetdone_out                 : out std_logic_vector(3 downto 0)
-            );
+            rxprbserr_out                      : out std_logic_vector(3 downto 0);
+            rxresetdone_out                    : out std_logic_vector(3 downto 0);
+            rxsyncdone_out                     : out std_logic_vector(3 downto 0);
+            txbufstatus_out                    : out std_logic_vector(7 downto 0);
+            txdlysresetdone_out                : out std_logic_vector(3 downto 0);
+            txphaligndone_out                  : out std_logic_vector(3 downto 0);
+            txphinitdone_out                   : out std_logic_vector(3 downto 0);
+            txpmaresetdone_out                 : out std_logic_vector(3 downto 0);
+            txresetdone_out                    : out std_logic_vector(3 downto 0));
     end component;
 
     constant N_LANES_C : natural := 4;
@@ -315,6 +329,39 @@ architecture mapping of EvrGtyCoreWrapper is
     attribute mark_debug of txPmaResetDoneInt  : signal is "true";
     attribute mark_debug of txUsrClkActiveInt  : signal is "true";
 
+    signal dbg_drprdy_common_out   : slv(0 downto 0);
+    signal dbg_qpll0lock_out       : slv(0 downto 0);
+    signal dbg_cplllock_out        : slv(3 downto 0);
+    signal dbg_dmonitorout_out     : slv(63 downto 0);
+    signal dbg_rxbufstatus_out     : slv(11 downto 0);
+    signal dbg_rxdlysresetdone_out : slv(3 downto 0);
+    signal dbg_rxphaligndone_out   : slv(3 downto 0);
+    signal dbg_rxprbserr_out       : slv(3 downto 0);
+    signal dbg_rxresetdone_out     : slv(3 downto 0);
+    signal dbg_rxsyncdone_out      : slv(3 downto 0);
+    signal dbg_txbufstatus_out     : slv(7 downto 0);
+    signal dbg_txdlysresetdone_out : slv(3 downto 0);
+    signal dbg_txphaligndone_out   : slv(3 downto 0);
+    signal dbg_txphinitdone_out    : slv(3 downto 0);
+    signal dbg_txresetdone_out     : slv(3 downto 0);
+
+    attribute mark_debug of dbg_drprdy_common_out   : signal is "true";
+    attribute mark_debug of dbg_qpll0lock_out       : signal is "true";
+    attribute mark_debug of dbg_cplllock_out        : signal is "true";
+    attribute mark_debug of dbg_dmonitorout_out     : signal is "true";
+    attribute mark_debug of dbg_rxbufstatus_out     : signal is "true";
+    attribute mark_debug of dbg_rxdlysresetdone_out : signal is "true";
+    attribute mark_debug of dbg_rxphaligndone_out   : signal is "true";
+    attribute mark_debug of dbg_rxprbserr_out       : signal is "true";
+    attribute mark_debug of dbg_rxresetdone_out     : signal is "true";
+    attribute mark_debug of dbg_rxsyncdone_out      : signal is "true";
+    attribute mark_debug of dbg_txbufstatus_out     : signal is "true";
+    attribute mark_debug of dbg_txdlysresetdone_out : signal is "true";
+    attribute mark_debug of dbg_txphaligndone_out   : signal is "true";
+    attribute mark_debug of dbg_txphinitdone_out    : signal is "true";
+    attribute mark_debug of dbg_txresetdone_out     : signal is "true";
+
+
 begin
     qpll1Lock       <= qpll1LockInt;
     gtPowerGood     <= gtPowerGoodInt;
@@ -468,8 +515,23 @@ begin
             rxbyterealign_out   => rxbyterealign_out_all,
             rxcommadet_out      => rxcommadet_out_all,
             rxpmaresetdone_out  => rxpmaresetdone_out_all,
-            txpmaresetdone_out  => txpmaresetdone_out_all
-            );
+            txpmaresetdone_out  => txpmaresetdone_out_all,
+
+            drprdy_common_out   => dbg_drprdy_common_out,
+            qpll0lock_out       => dbg_qpll0lock_out,
+            cplllock_out        => dbg_cplllock_out,
+            dmonitorout_out     => dbg_dmonitorout_out,
+            rxbufstatus_out     => dbg_rxbufstatus_out,
+            rxdlysresetdone_out => dbg_rxdlysresetdone_out,
+            rxphaligndone_out   => dbg_rxphaligndone_out,
+            rxprbserr_out       => dbg_rxprbserr_out,
+            rxresetdone_out     => dbg_rxresetdone_out,
+            rxsyncdone_out      => dbg_rxsyncdone_out,
+            txbufstatus_out     => dbg_txbufstatus_out,
+            txdlysresetdone_out => dbg_txdlysresetdone_out,
+            txphaligndone_out   => dbg_txphaligndone_out,
+            txphinitdone_out    => dbg_txphinitdone_out,
+            txresetdone_out     => dbg_txresetdone_out);
 
     -- Assign signals but only for the actually used lanes
     gtwiz_userdata_tx_in_all(15 + TX_LANE_IDX_G * 16 downto 0 + TX_LANE_IDX_G * 16) <= txData;
