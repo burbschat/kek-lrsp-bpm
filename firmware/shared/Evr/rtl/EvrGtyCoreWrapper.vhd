@@ -298,6 +298,23 @@ architecture mapping of EvrGtyCoreWrapper is
     signal txPmaResetDoneInt  : sl;
     signal txUsrClkActiveInt  : sl;
 
+    attribute mark_debug of qpll1LockInt       : signal is "true";
+    attribute mark_debug of gtPowerGoodInt     : signal is "true";
+    attribute mark_debug of rxCdrStableInt     : signal is "true";
+    attribute mark_debug of rxResetDoneInt     : signal is "true";
+    attribute mark_debug of rxPmaResetDoneInt  : signal is "true";
+    attribute mark_debug of rxUsrClkActiveInt  : signal is "true";
+    attribute mark_debug of rxByteIsAlignedInt : signal is "true";
+    attribute mark_debug of rxByteRealignInt   : signal is "true";
+    attribute mark_debug of rxCommaDetInt      : signal is "true";
+    attribute mark_debug of rxDispErrInt       : signal is "true";
+    attribute mark_debug of rxDecErrInt        : signal is "true";
+    attribute mark_debug of rxDataKInt         : signal is "true";
+    attribute mark_debug of rxDataInt          : signal is "true";
+    attribute mark_debug of txResetDoneInt     : signal is "true";
+    attribute mark_debug of txPmaResetDoneInt  : signal is "true";
+    attribute mark_debug of txUsrClkActiveInt  : signal is "true";
+
 begin
     qpll1Lock       <= qpll1LockInt;
     gtPowerGood     <= gtPowerGoodInt;
