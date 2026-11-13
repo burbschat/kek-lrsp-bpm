@@ -65,7 +65,6 @@ ConfigProbe ${ilaName} {U_App/U_ReadoutCtrl/trigOut*}
 
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/data[*]}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/dataK*}
-ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/clk*}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/rst*}
 ConfigProbe ${ilaName} {U_App/U_EvrDecoder/U_DBSD/dataValid*}
 
