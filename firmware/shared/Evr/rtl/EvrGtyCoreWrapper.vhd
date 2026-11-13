@@ -502,8 +502,12 @@ begin
             txctrl2_in   => txctrl2_all,
 
             txpolarity_in                   => txpolarity_in_all,
-            gtwiz_userclk_tx_usrclk_out(0)  => txUsrClk,
-            gtwiz_userclk_tx_usrclk2_out(0) => open,
+            -- Apparently usrclk2 is the one scaled to match the data width
+            -- on the output interface. If we do not have a gearbox which
+            -- changes the data width usrclk=usrclk2 so in any case it
+            -- should be safer to use usrclk2 for the data interface.
+            gtwiz_userclk_tx_usrclk_out(0)  => open,
+            gtwiz_userclk_tx_usrclk2_out(0) => txUsrClk,
 
             rxctrl0_out => rxctrl0_out_all,
             rxctrl1_out => rxctrl1_out_all,
