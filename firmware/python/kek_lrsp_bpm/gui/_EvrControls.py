@@ -35,6 +35,21 @@ class EvrDbSdControls(PyDMFrame):
         )
         self.main_layout.addWidget(self.state_indicator)
 
+        self.checks_mismatch_indicator = IndicatorWithLabel(
+            text="Checksum Mismatch",
+            init_channel=f"{self.channel}.checksMismatch",
+        )
+        # 0 means no mismatch so invert colors, also can take values > 1 so assign
+        # color to more values
+        self.checks_mismatch_indicator.indicator.setState0Color(QColor("LawnGreen"))
+        self.checks_mismatch_indicator.indicator.setState1Color(QColor("Red"))
+        self.main_layout.addWidget(self.checks_mismatch_indicator)
+
+        self.checks_mismatch_clear = PyDMPushButton(
+            label="Mismatch Flag Clear", pressValue=1, init_channel=f"{self.channel}.checksMismatchClear"
+        )
+        self.main_layout.addWidget(self.checks_mismatch_clear)
+
 
 class EvrTrgsControls(PyDMFrame):
     def __init__(self, parent=None, init_channel=None):
@@ -90,7 +105,9 @@ class EvrTrgsControls(PyDMFrame):
             trig_label = QLabel(text=f"Trg. {i}")
             sub_layout.addWidget(trig_label)
 
-            selected_event_code = SpinboxWithLabel(f"Event Code", init_channel=f"{self.channel}.trg{i}EventCode", precision=0)
+            selected_event_code = SpinboxWithLabel(
+                f"Event Code", init_channel=f"{self.channel}.trg{i}EventCode", precision=0
+            )
             selected_event_code.spinbox.setWriteOnPress(True)
             selected_event_code.spinbox.setShowStepExponent(False)
             selected_event_code.spinbox.setSingleStep(spin_box_step)
@@ -199,7 +216,7 @@ class EvrGtyControls(PyDMFrame):
         rx_cdr_stable = IndicatorWithLabel(text="RX CDR Stable", init_channel=f"{self.channel}.rxCdrStable")
         self.grid_layout.addWidget(rx_cdr_stable, 3, 0)
         rx_disp_error = IndicatorWithLabel(text="RX Parity Good", init_channel=f"{self.channel}.rxDispErr")
-        # 0 mans no error so invert colors, also can take values > 1 so assign
+        # 0 means no error so invert colors, also can take values > 1 so assign
         # color to more values
         rx_disp_error.indicator.setState0Color(QColor("LawnGreen"))
         rx_disp_error.indicator.setState1Color(QColor("Red"))
@@ -207,7 +224,7 @@ class EvrGtyControls(PyDMFrame):
         rx_disp_error.indicator.setState3Color(QColor("Red"))
         self.grid_layout.addWidget(rx_disp_error, 3, 1)
         rx_dec_error = IndicatorWithLabel(text="RX Decode Good", init_channel=f"{self.channel}.rxDecErr")
-        # 0 mans no error so invert colors, also can take values > 1 so assign
+        # 0 means no error so invert colors, also can take values > 1 so assign
         # color to more values
         rx_dec_error.indicator.setState0Color(QColor("LawnGreen"))
         rx_dec_error.indicator.setState1Color(QColor("Red"))

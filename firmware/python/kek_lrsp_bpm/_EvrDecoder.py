@@ -29,7 +29,7 @@ class EvrSdBuffer(pr.Device):
             bitSize      = 1,
             bitOffset    = 8,
             mode         = 'RO',
-            pollInterval = 0,
+            # pollInterval = 0,
         ))
 
         self.add(pr.RemoteVariable(
@@ -66,18 +66,23 @@ class EvrDecoder(pr.Device):
         self,
         n_trgs=16,  # Must match N_TRGS_G set for decoder in firmware!
         *args,
+        poll_interval=1,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
 
+        self.poll_interval = poll_interval
+
         # Must this be rfsoc.EvrTrgs?
         self.add(EvrTrgs(
-            offset     = 0x0000_0000,
-            n_trgs     = n_trgs,
+            offset        = 0x0000_0000,
+            n_trgs        = n_trgs,
+            poll_interval = self.poll_interval / 10  # Poll faster for the trigger stuff
         ))
 
         self.add(EvrDbSd(
-            offset     = 0x0010_0000,
+            offset        = 0x0010_0000,
+            poll_interval = self.poll_interval
         ))
 
 
@@ -85,9 +90,12 @@ class EvrDbSd(pr.Device):
     def __init__(
         self,
         *args,
+        poll_interval=1,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+
+        self.poll_interval = poll_interval
 
         self._statesEnum = {
                 0x0: 'IDLE',
@@ -107,7 +115,7 @@ class EvrDbSd(pr.Device):
             offset       = self._reg_base + 0x00,
             bitSize      = 8,
             mode         = 'RO',
-            pollInterval = 1,
+            pollInterval = self.poll_interval,
             # These are encoding dependent and thus may depend on implementation of enums in the firmware
             enum         = self._statesEnum,
         ))
@@ -158,6 +166,7 @@ class EvrDbSd(pr.Device):
             bitOffset    = 0,
             bitSize      = 1,
             mode         = 'RO',
+            pollInterval = self.poll_interval,
         ))
 
         self.add(pr.RemoteVariable(
@@ -181,10 +190,13 @@ class EvrTrgs(pr.Device):
     def __init__(
         self,
         n_trgs=16,  # Must match N_TRGS_G set for decoder in firmware!
+        poll_interval=0.1,
         *args,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+
+        self.poll_interval = poll_interval
 
         self.n_trgs = n_trgs
 
@@ -226,7 +238,7 @@ class EvrTrgs(pr.Device):
             bitOffset    = 0,
             bitSize      = 8,
             mode         = 'RO',
-            pollInterval = 0.1,
+            pollInterval = self.poll_interval,
             hidden       = False,
         ))
 
@@ -254,7 +266,7 @@ class EvrTrgs(pr.Device):
                 bitOffset    = 0,
                 bitSize      = 32,
                 mode         = 'RO',
-                pollInterval = 0.1,
+                pollInterval = self.poll_interval,
                 hidden       = False,
             ))
 
