@@ -275,6 +275,10 @@ begin
          -- TX/RX going to the same lane of the optical transceiver, different lanes
          -- must be chosen for the GTY transceivers. The data signal pins are fixed
          -- package pins so we cannot just swap around the input signals to the GTY.
+         -- TRAP: This must match the 'RX Master channel' configured with the GT wizard
+         -- IP core as this will be the channel in the quad used for CDR!
+         -- TODO: Move the GTY IP core file to the target directory as with this
+         -- condition the cores configuration obviously depends on the target.
          RX_LANE_IDX_G    => 3,
          TX_LANE_IDX_G    => 0
        -- TX_MIRROR_ENABLE_G => false
