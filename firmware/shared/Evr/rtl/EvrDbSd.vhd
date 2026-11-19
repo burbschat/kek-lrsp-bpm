@@ -40,6 +40,7 @@ entity EvrDbSd is
         SD_START_K         : slv(7 downto 0) := x"1C";  -- K.28.0, but mrf-openevr has 28.2=0x5C???
         SD_END_K           : slv(7 downto 0) := x"3C";  -- K.28.1
         CHECKS_EN_G        : boolean         := true;  -- Enable checksum check
+        SEG_EN_G           : boolean         := true;  -- Enable segmented buffer (for newer EVGs)
         AXIL_BASE_ADDR_G   : slv(31 downto 0));
     port (
         clk       : in sl;
@@ -390,7 +391,13 @@ begin
                         -- There should be no K characters here per the protocol but
                         -- check that the flag is zero just in case...(?)
                         elsif (dataR.isSd = '1') and (dataK = '0') then
-                            if dataR.segLatched = '0' then
+                            -- If SEG_EN_G=false, always directly move to writing data to the buffer.
+                            -- This way, dataR.seg should stay at its default value (0), but just in
+                            -- case, explicitly set it to zero here.
+                            if not SEG_EN_G then
+                                v.seg := (others => '0');
+                            end if;
+                            if SEG_EN_G and dataR.segLatched = '0' then
                                 -- First byte indicates the segment
                                 -- TODO: I *think* the segment byte does not count into the number
                                 -- of received bytes.

@@ -28,6 +28,7 @@ entity EvrDecoder is
         SD_EN_G            : boolean  := true;
         SD_BUFF_ADDR_WIDTH : positive := 11;  -- Allocated SD buffer size
         CHECKS_EN_G        : boolean  := true;  -- Enable checksum check
+        SEG_EN_G           : boolean  := true;  -- Enable segmented buffer (for newer EVGs)
         AXIL_BASE_ADDR_G   : slv(31 downto 0)
         );
     port (
@@ -139,7 +140,8 @@ begin
             SD_EN_G            => SD_EN_G,
             SD_BUFF_ADDR_WIDTH => SD_BUFF_ADDR_WIDTH,
             CHECKS_EN_G        => CHECKS_EN_G,
-            AXIL_BASE_ADDR_G   => AXIL_CONFIG_C(DBSD_INDEX_C).baseAddr
+            AXIL_BASE_ADDR_G   => AXIL_CONFIG_C(DBSD_INDEX_C).baseAddr,
+            SEG_EN_G           => SEG_EN_G
             )
         port map(
             -- Inputs

@@ -253,12 +253,13 @@ begin
    -- Event receiver decoding
    U_EvrDecoder : entity work.EvrDecoder
       generic map(
-         TPD_G                => TPD_G,
-         SYNTH_MODE_G         => "xpm",
-         N_TRGS_G             => EVR_N_TRGS_C,
-         SD_EN_G              => true,
-         SD_BUFF_ADDR_WIDTH   => 11,    -- Full 2048 byte buffer at 1 byte per word
-         AXIL_BASE_ADDR_G     => AXIL_CONFIG_C(EVR_DEC_REG_INDEX_C).baseAddr
+         TPD_G              => TPD_G,
+         SYNTH_MODE_G       => "xpm",
+         N_TRGS_G           => EVR_N_TRGS_C,
+         SD_EN_G            => true,
+         SD_BUFF_ADDR_WIDTH => 11,  -- Full 2048 byte buffer at 1 byte per word
+         AXIL_BASE_ADDR_G   => AXIL_CONFIG_C(EVR_DEC_REG_INDEX_C).baseAddr,
+         SEG_EN_G           => false  -- As of now, older EVG used (does not support segmented transmissions)
          )
       port map(
          -- Serial data input
