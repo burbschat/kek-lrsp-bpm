@@ -125,6 +125,7 @@ architecture rtl of EvrSdBuffer is
       softTrig       : sl;
       rdReq          : sl;
       ramRdAddr      : slv(RAM_ADDR_WIDTH_G-1 downto 0);
+      ramRdAddrLast  : slv(RAM_ADDR_WIDTH_G-1 downto 0);
       rdMoveDone     : sl;
       rdEn           : slv(2 downto 0);
       axilReadSlave  : AxiLiteReadSlaveType;
@@ -138,6 +139,7 @@ architecture rtl of EvrSdBuffer is
       softTrig       => '0',
       rdReq          => '0',
       ramRdAddr      => (others => '0'),
+      ramRdAddrLast  => (others => '1'), -- Set to maximal size by default
       rdMoveDone     => '0',
       rdEn           => "000",
       axilReadSlave  => AXI_LITE_READ_SLAVE_INIT_C,
@@ -447,6 +449,7 @@ begin
       axiSlaveRegisterR(axilEp, x"4", 0, toSlv(RAM_ADDR_WIDTH_G, 8));
       axiSlaveRegisterR(axilEp, x"4", 8, toSlv(DATA_BYTES_G, 8));
       axiSlaveRegister (axilEp, x"8", 0, v.softTrig);
+      axiSlaveRegister (axilEp, x"C", 0, v.ramRdAddrLast);
 
       -- Close the transaction
       axiSlaveDefault(axilEp, v.axilWriteSlave, v.axilReadSlave, AXI_RESP_DECERR_C);
@@ -520,8 +523,11 @@ begin
 
                end if;
 
-               -- Check for end of buffer, i.e. the last address.
-               if (axilR.ramRdAddr = 2**RAM_ADDR_WIDTH_G - 1) then
+               -- Check for address is end of buffer or last address for
+               -- readout register. If the latter is larger than the former,
+               -- the former takes precedence.
+               if ((axilR.ramRdAddr = 2**RAM_ADDR_WIDTH_G - 1) or
+                   (axilR.ramRdAddr = axilR.ramRdAddrLast)) then
 
                   -- Set the EOF bit
                   v.txMaster.tLast := '1';

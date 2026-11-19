@@ -61,6 +61,16 @@ class EvrSdBuffer(pr.Device):
             mode        = 'WO',
         ))
 
+        self.add(pr.RemoteVariable(
+            name        = 'ramRdAddrLast',
+            description = 'Buffer address at which to stop when dumping over AXI-Stream. If >= 2**RAM_ADDR_WIDTH_G, data dumping stops at address 2**RAM_ADDR_WIDTH_G-1',
+            offset      = 0xC,
+            bitSize     = 32,
+            bitOffset   = 0,
+            mode        = 'RW',
+        ))
+
+
 class EvrDecoder(pr.Device):
     def __init__(
         self,
