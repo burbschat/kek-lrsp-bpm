@@ -30,8 +30,8 @@ entity EvrSdBuffer is
       SYNTH_MODE_G        : string                  := "inferred";
       MEMORY_TYPE_G       : string                  := "block";
       COMMON_CLK_G        : boolean                 := false;  -- true if dataClk=axilClk
-      DATA_BYTES_G        : positive range 1 to 256 := 16;  -- RAM word size/bytes per transmission
-      RAM_ADDR_WIDTH_G    : positive range 1 to 256 := 7;  -- 2048 bytes maximally.
+      DATA_BYTES_G        : positive range 1 to 256 := 1;  -- RAM word size/bytes per transmission
+      RAM_ADDR_WIDTH_G    : positive range 1 to 256 := 11;  -- 2048 bytes maximally.
       -- AXI Stream Configurations
       INT_PIPE_STAGES_G   : natural                 := 1;
       PIPE_STAGES_G       : natural                 := 1;

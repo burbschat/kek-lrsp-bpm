@@ -22,14 +22,14 @@ use work.AppPkg.all;
 
 entity EvrDecoder is
     generic (
-        TPD_G              : time     := 1 ns;
-        SYNTH_MODE_G       : string   := "inferred";
-        N_TRGS_G           : integer  := 16;  -- Number of mappable trigger outputs
-        SD_EN_G            : boolean  := true;
-        SD_BUFF_ADDR_WIDTH : positive := 11;  -- Allocated SD buffer size
-        CHECKS_EN_G        : boolean  := true;  -- Enable checksum check
-        SEG_EN_G           : boolean  := true;  -- Enable segmented buffer (for newer EVGs)
-        AXIL_BASE_ADDR_G   : slv(31 downto 0)
+        TPD_G                : time     := 1 ns;
+        SYNTH_MODE_G         : string   := "inferred";
+        N_TRGS_G             : integer  := 16;  -- Number of mappable trigger outputs
+        SD_EN_G              : boolean  := true;
+        SD_BUFF_ADDR_WIDTH_G : positive := 11;  -- Allocated SD buffer size
+        CHECKS_EN_G          : boolean  := true;  -- Enable checksum check
+        SEG_EN_G             : boolean  := true;  -- Enable segmented buffer (for newer EVGs)
+        AXIL_BASE_ADDR_G     : slv(31 downto 0)
         );
     port (
         clk     : in sl;  -- User clock (rx data interface synchronous to this clock)
@@ -138,7 +138,7 @@ begin
             TPD_G                => TPD_G,
             SYNTH_MODE_G         => SYNTH_MODE_G,
             SD_EN_G              => SD_EN_G,
-            SD_BUFF_ADDR_WIDTH_G => SD_BUFF_ADDR_WIDTH,
+            SD_BUFF_ADDR_WIDTH_G => SD_BUFF_ADDR_WIDTH_G,
             CHECKS_EN_G          => CHECKS_EN_G,
             AXIL_BASE_ADDR_G     => AXIL_CONFIG_C(DBSD_INDEX_C).baseAddr,
             SEG_EN_G             => SEG_EN_G

@@ -101,11 +101,11 @@ begin
     --------------------------
     U_EvrDecoder : entity work.EvrDecoder
         generic map(
-            TPD_G              => TPD_C,
-            N_TRGS_G           => 2,
-            SD_BUFF_ADDR_WIDTH => 11,   -- Use smaller buffer for testing
-            CHECKS_EN_G        => true,
-            AXIL_BASE_ADDR_G   => AXIL_CONFIG_C(0).baseAddr
+            TPD_G                => TPD_C,
+            N_TRGS_G             => 2,
+            SD_BUFF_ADDR_WIDTH_G => 11,  -- Use smaller buffer for testing
+            CHECKS_EN_G          => true,
+            AXIL_BASE_ADDR_G     => AXIL_CONFIG_C(0).baseAddr
             )
         port map(
             -- Serial data input
