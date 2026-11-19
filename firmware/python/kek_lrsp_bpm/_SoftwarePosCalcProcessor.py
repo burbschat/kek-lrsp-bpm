@@ -679,9 +679,10 @@ class SoftwarePosCalcProcessor(pr.DataReceiver):
                 description="Shot ID extracted from metadata buffer",
                 mode="RO",
                 dependencies=[self.Metadata],
-                # One segment has 16 byte and shot id is in segment 1, not 0 so
-                # add offset.
-                linkedGet=lambda: self.Metadata.value()[16 // 2 + 2],
+                # Shot id lower 16 byte at index 2, upper 16 byte at index 9
+                # linkedGet=lambda: self.Metadata.value()[2],
+                linkedGet=lambda: np.uint32((int(self.Metadata.value()[9]) << 16) | int(self.Metadata.value()[2])),
+
             )
         )
 
@@ -959,6 +960,13 @@ class SoftwarePosCalcProcessor(pr.DataReceiver):
             # Subframe tails from batcher
             data_tail = pl[btr_supfr_hdr_bytes + dat_bytes : btr_supfr_hdr_bytes + dat_bytes + btr_subfrm_tail_bytes]
             meta_tail = pl[-btr_supfr_hdr_bytes : ]
+            # First byte is always one but apparently that is not part of the
+            # segmented buffer protocol but something else. Anyhow, it is only
+            # the first byte, not two bytes so we must remove the byte here
+            # before interpreting as uint16.
+            # Must discard one byte at the end as well to be able to cast to
+            # uint16. Not sure if this is really how this is intended to work.
+            meta = meta[1:-1]
             # Metadata is uint16 but big endian as it originates from some
             # PowerPC VNC device. Decode accordingly.
             meta = meta.view(">u2")
@@ -968,6 +976,7 @@ class SoftwarePosCalcProcessor(pr.DataReceiver):
             # np.set_printoptions(threshold=sys.maxsize)
             # print("Batcher header:", batcher_header)
             # print("Metadata:", np.array2string(meta, threshold=np.inf))
+            # print("Metadata:", np.array2string(meta[:12*8], threshold=np.inf))
 
             # Reshape the array into (4, N) format
             waveformData = dat.reshape(-1, 4).T  # Transpose to get (4, N) shape
