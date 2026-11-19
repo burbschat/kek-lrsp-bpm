@@ -45,6 +45,10 @@ Root:
         TrigRingBufDlyRaw: 0x70b5
         TrigRingBufDly: 113.375
         deglitchLenRaw: 0x800
+      EvrDecoder:
+        EvrDbSd:
+          EvrSdBuffer:
+            ramRdAddrLast: 0x101
   AttenuationCtrl:
     enable: True
     AttChA: 10.000000
