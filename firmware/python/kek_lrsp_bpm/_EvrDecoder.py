@@ -178,6 +178,60 @@ class EvrDbSd(pr.Device):
             mode         = 'WO',
         ))
 
+        self.add(pr.RemoteVariable(
+            name         = 'SD_START_K_G',
+            description  = 'Value of generic setting data buffer transmission start K character value',
+            offset       = self._reg_base + 0x10,
+            bitOffset    = 0,
+            bitSize      = 8,
+            mode         = 'RO',
+        ))
+
+        self.add(pr.RemoteVariable(
+            name         = 'SD_END_K_G',
+            description  = 'Value of generic setting data buffer transmission end K character value',
+            offset       = self._reg_base + 0x10,
+            bitOffset    = 8,
+            bitSize      = 8,
+            mode         = 'RO',
+        ))
+
+        self.add(pr.RemoteVariable(
+            name         = 'SD_EN_G',
+            description  = 'Value of generic enabling data buffer RX feature',
+            offset       = self._reg_base + 0x10,
+            bitOffset    = 16,
+            bitSize      = 1,
+            mode         = 'RO',
+        ))
+
+        self.add(pr.RemoteVariable(
+            name         = 'CHECKS_EN_G',
+            description  = 'Value of generic enabling data buffer checksum checking feature',
+            offset       = self._reg_base + 0x10,
+            bitOffset    = 17,
+            bitSize      = 1,
+            mode         = 'RO',
+        ))
+
+        self.add(pr.RemoteVariable(
+            name         = 'SEG_EN_G',
+            description  = 'Value of generic enabling segmented data buffer feature',
+            offset       = self._reg_base + 0x10,
+            bitOffset    = 18,
+            bitSize      = 1,
+            mode         = 'RO',
+        ))
+
+        self.add(pr.RemoteVariable(
+            name         = 'SD_BUFF_ADDR_WIDTH_G',
+            description  = 'Value of generic setting data buffer address width',
+            offset       = self._reg_base + 0x14,
+            bitOffset    = 0,
+            bitSize      = 32,
+            mode         = 'RO',
+        ))
+
     def getStateString(self, stateIdx):
         if stateIdx in self._statesEnum:
             return self._statesEnum[stateIdx]

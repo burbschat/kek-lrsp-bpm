@@ -135,13 +135,13 @@ begin
 
     U_DBSD : entity work.EvrDbSd
         generic map(
-            TPD_G              => TPD_G,
-            SYNTH_MODE_G       => SYNTH_MODE_G,
-            SD_EN_G            => SD_EN_G,
-            SD_BUFF_ADDR_WIDTH => SD_BUFF_ADDR_WIDTH,
-            CHECKS_EN_G        => CHECKS_EN_G,
-            AXIL_BASE_ADDR_G   => AXIL_CONFIG_C(DBSD_INDEX_C).baseAddr,
-            SEG_EN_G           => SEG_EN_G
+            TPD_G                => TPD_G,
+            SYNTH_MODE_G         => SYNTH_MODE_G,
+            SD_EN_G              => SD_EN_G,
+            SD_BUFF_ADDR_WIDTH_G => SD_BUFF_ADDR_WIDTH,
+            CHECKS_EN_G          => CHECKS_EN_G,
+            AXIL_BASE_ADDR_G     => AXIL_CONFIG_C(DBSD_INDEX_C).baseAddr,
+            SEG_EN_G             => SEG_EN_G
             )
         port map(
             -- Inputs

@@ -33,15 +33,15 @@ use work.AppPkg.all;
 
 entity EvrDbSd is
     generic(
-        TPD_G              : time            := 1 ns;
-        SYNTH_MODE_G       : string          := "inferred";
-        SD_EN_G            : boolean         := true;
-        SD_BUFF_ADDR_WIDTH : positive        := 11;  -- Allocated SD buffer size
-        SD_START_K         : slv(7 downto 0) := x"1C";  -- K.28.0, but mrf-openevr has 28.2=0x5C???
-        SD_END_K           : slv(7 downto 0) := x"3C";  -- K.28.1
-        CHECKS_EN_G        : boolean         := true;  -- Enable checksum check
-        SEG_EN_G           : boolean         := true;  -- Enable segmented buffer (for newer EVGs)
-        AXIL_BASE_ADDR_G   : slv(31 downto 0));
+        TPD_G                : time            := 1 ns;
+        SYNTH_MODE_G         : string          := "inferred";
+        SD_EN_G              : boolean         := true;
+        CHECKS_EN_G          : boolean         := true;  -- Enable checksum check
+        SEG_EN_G             : boolean         := true;  -- Enable segmented buffer (for newer EVGs)
+        SD_BUFF_ADDR_WIDTH_G : positive        := 11;  -- Allocated SD buffer size
+        SD_START_K_G         : slv(7 downto 0) := x"1C";  -- K.28.0, but mrf-openevr has 28.2=0x5C???
+        SD_END_K_G           : slv(7 downto 0) := x"3C";  -- K.28.1
+        AXIL_BASE_ADDR_G     : slv(31 downto 0));
     port (
         clk       : in sl;
         rst       : in sl;
@@ -246,7 +246,7 @@ begin
             MEMORY_TYPE_G       => "block",
             COMMON_CLK_G        => false,
             DATA_BYTES_G        => SD_BUFF_DATA_BYTES_C,
-            RAM_ADDR_WIDTH_G    => SD_BUFF_ADDR_WIDTH,
+            RAM_ADDR_WIDTH_G    => SD_BUFF_ADDR_WIDTH_G,
             -- AXI-Stream Configurations
             FIFO_MEMORY_TYPE_G  => "block",
             FIFO_ADDR_WIDTH_G   => 9,   -- TODO: Adjust?
@@ -352,7 +352,7 @@ begin
                         -- Wait for start K. DB is not output until at least one
                         -- start K is received. This is required as otherwise we
                         -- do not know if the current data is SD or DB.
-                        if dataK = '1' and data = SD_START_K then
+                        if dataK = '1' and data = SD_START_K_G then
                             -- It appears that the transmission following the
                             -- align K is always DB. So set isSd to 0 for the 
                             -- next cycle.
@@ -371,7 +371,7 @@ begin
                         end if;
                     when RECEIVE_S =>
                         -- Check for transmission end K or buffer full.
-                        if (dataK = '1' and data = SD_END_K) or (dataFrameRxLast = '1') then
+                        if (dataK = '1' and data = SD_END_K_G) or (dataFrameRxLast = '1') then
                             if dataFrameRxLast = '0' then
                                 -- Strobe receive done to let the buffer know we are done
                                 -- but only if it not already knows (i.e. buffer full).
@@ -502,6 +502,12 @@ begin
         axiSlaveRegisterR(axilEp, x"8", 16, checksLocSync);
         axiSlaveRegisterR(axilEp, x"C", 0, checksMismatchSync);
         axiSlaveRegister (axilEp, x"C", 1, v.checksMismatchClr);
+        axiSlaveRegisterR(axilEp, x"10", 0, SD_START_K_G);
+        axiSlaveRegisterR(axilEp, x"10", 8, SD_END_K_G);
+        axiSlaveRegisterR(axilEp, x"10", 16, toSl(SD_EN_G));
+        axiSlaveRegisterR(axilEp, x"10", 17, toSl(CHECKS_EN_G));
+        axiSlaveRegisterR(axilEp, x"10", 18, toSl(SEG_EN_G));
+        axiSlaveRegisterR(axilEp, x"14", 0, toSlv(SD_BUFF_ADDR_WIDTH_G, 32));
 
         -- Close the transaction
         axiSlaveDefault(axilEp, v.axilWriteSlave, v.axilReadSlave, AXI_RESP_DECERR_C);
